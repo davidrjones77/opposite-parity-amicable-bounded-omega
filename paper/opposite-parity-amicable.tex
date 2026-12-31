@@ -1,0 +1,773 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{mainA}{Theorem A}
+\newtheorem*{mainB}{Theorem B}
+\newtheorem*{mainC}{Theorem C}
+\newtheorem*{mainD}{Proposition D}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\A}{\mathbb{A}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\lean}[1]{{\ttfamily\begingroup\def\_{\textunderscore\allowbreak}#1\endgroup}}
+
+\title[Opposite-parity amicable pairs]{Amicable pairs of opposite parity with a bounded number of distinct prime factors}
+\hypersetup{pdftitle={Amicable pairs of opposite parity with a bounded number of distinct prime factors}}
+\author{David R. Jones}
+\email{davidrjones77@gmail.com}
+\date{December 2026}
+\subjclass[2020]{Primary 11A25; Secondary 11G50, 11J97, 14G05, 68V20}
+\keywords{amicable numbers, sum of divisors, opposite parity, Vojta's conjecture, heights, Lean}
+
+\raggedbottom
+
+\begin{document}
+
+\begin{abstract}
+Fix $K$. There are only finitely many amicable pairs $(m,n)$ with $m$ odd, $n$ even and at most $K$ distinct
+primes dividing $mn$. There is no restriction on the exponents. More generally, for each $\varepsilon>0$ there
+are $B$ and $\eta>0$ depending only on $K$ and $\varepsilon$ such that, whenever
+$\sigma(m)=\sigma(n)=m+n$ and $\omega(mn)\le K$, every prime $q$ with $\ell=v_q(n)>B$
+and $q^\ell\ge(m+n)^\varepsilon$ satisfies $q^{v_q(m)}\ge(m+n)^\eta$.
+Under the same bound on $\omega(mn)$, pairs with $v_2(m)<v_2(n)$ satisfy
+$m+n\le 2^{C v_2(m)}$ outside a finite set, for some $C=C(K)$.
+The proof combines an explicit estimate for $2^{v_2(n)}$, an obstruction to polynomial curves and
+OpenAI's truncated Vojta inequality. The main results are formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Positive integers $m\neq n$ form an \emph{amicable pair} if each is the sum of the proper divisors of the other, that is,
+\begin{equation}\label{eq:pair}
+  \sigma(m)=\sigma(n)=m+n,
+\end{equation}
+where $\sigma$ is the sum-of-divisors function. As of December 2026 no amicable pair of opposite parity is known.
+
+Write $\omega(x)$ for the number of distinct primes dividing $x$ and $v_p(x)$ for the exponent of $p$ in $x$.
+We take $\N=\{0,1,\ldots\}$. The bound $K$, exponents, valuation thresholds and multiplicity bounds are in $\N$.
+Dickson \cite{Dic13} proved that there are only finitely many odd perfect numbers with a given number of
+distinct prime factors. For amicable pairs Borho \cite[p.~301, remark on Satz~6(b)]{Bor74b} suggested that
+the analogue might fail, in view of Thabit's rule and its generalizations \cite{Bor72}. At bounded $\omega(mn)$
+he announced four sufficient conditions for finiteness, deferring the proofs: coprimality, opposite parity with
+bounded $2$-part of $mn$, bounded prime exponents in one member, or a bound $v_p(\gcd(m,n))<\mu$
+for every prime $p$, with $\mu\ge2$ fixed.
+In \cite[Korollar~4.4 and Satz~5.3]{Bor74a} he proved finiteness for opposite-parity pairs with the $2$-part
+of $mn$ fixed and for pairs with two prescribed unequal $2$-adic valuations, respectively. His separate prime
+counts admit only finitely many choices when $\omega(mn)\le K$.
+Artjuhov \cite[Theorem~I]{Art75} proved finiteness when $\omega(mn)$ and the part of
+$\operatorname{lcm}(m,n)$ supported on the common primes are both bounded. This includes the coprime case.
+Pollack \cite{Pol15} made the coprime case explicit, and Suzuki \cite{Suz18} improved the bound.
+
+Our main result removes the condition on the power of $2$.
+
+\begin{mainA}
+For every $K$ there are only finitely many pairs of positive integers $(m,n)$ with $m$ odd, $n$ even, $\omega(mn)\le K$
+and $\sigma(m)=\sigma(n)=m+n$.
+\end{mainA}
+
+The proof gives no effective bound for $m+n$ in terms of $K$ alone. It rests on a uniform statement
+without a parity restriction. Here and below $S=m+n$.
+
+\begin{mainB}
+For every $K$ and $\varepsilon>0$ there exist $B\in\N$ and $\eta>0$ with the following property. Let $m,n\ge1$ satisfy
+$\sigma(m)=\sigma(n)=S$ and $\omega(mn)\le K$, and let $q$ be a prime with
+\[
+  v_q(n)>B\qquad\text{and}\qquad q^{v_q(n)}\ge S^{\varepsilon}.
+\]
+Then $q^{v_q(m)}\ge S^{\eta}$.
+\end{mainB}
+
+The order cutoff will give $\log q=o(\log S)$ along a sequence of counterexamples, while the power inequality
+gives a lower bound for $v_q(n)\log q$. Borho \cite[\S3]{Bor74a} and Pollack
+\cite[Theorem~8 and Proposition~9]{Pol12} show that in any infinite family of distinct amicable pairs with
+bounded $\omega(mn)$ there is a fixed prime whose every power divides the gcd of some pair in the family.
+In Theorem~B the constants are uniform for all qualifying primes, so $q$ can be prescribed separately for each pair.
+
+The link between Theorems A and B is an elementary estimate.
+
+\begin{mainD}
+Let $m,n\ge1$ satisfy $\sigma(m)=\sigma(n)=S$, $\omega(mn)\le K$ and $v_2(m)<v_2(n)$. Then
+\[
+  S<2^{(v_2(n)+1)(6K)^{3K+1}}.
+\]
+\end{mainD}
+
+For opposite parity $v_2(m)=0<v_2(n)$. Proposition~D makes $2^{v_2(n)}$ at least a fixed positive power of $S$.
+Outside a finite set Theorem~B then gives $1=2^{v_2(m)}\ge S^\eta$, a contradiction. If the smaller
+valuation is positive, the same estimate instead gives an upper bound for $S$ in terms of that valuation.
+
+\begin{mainC}
+For every $K$ there is $C\in\N$ such that all but finitely many pairs of positive integers with $\sigma(m)=\sigma(n)=S$, $\omega(mn)\le K$ and
+$v_2(m)<v_2(n)$ satisfy $S\le 2^{C v_2(m)}$. Consequently:
+\begin{enumerate}
+  \item for each $a$ there are only finitely many such pairs with $v_2(m)=a$, while $v_2(n)$ is unrestricted;
+  \item there is $M$ such that all but finitely many such pairs have fewer than $M$ odd prime factors of $mn$, counted
+  with multiplicity.
+\end{enumerate}
+\end{mainC}
+
+Part (1) extends \cite[Satz~5.3]{Bor74a}, where both powers of $2$ are prescribed.
+When $1\le v_2(m)<v_2(n)$, both valuations and the odd primes may vary. Finiteness in this case
+remains open (Section~\ref{sec:open}).
+
+\paragraph{Earlier work.} We are unaware of an earlier proof of Theorem~A or Theorem~B. We make no claim of priority.
+At bounded $\omega(m)+\omega(n)$, Yu \cite{Yu26a} gives an explicit bound when each member has bounded
+exponents except at its largest prime factor. In \cite{Yu26b} it suffices to bound
+$\min(v_p(m),v_p(n))$ at each shared prime $p$ unless $p$ is largest in both members.
+The rational approximations in both papers use the factor $1-1/p$ and separation from $1$ by a denominator
+bound. Proposition~D uses these ingredients to bound $S$ in terms of $K$ and the larger $2$-adic valuation.
+Borho's limiting argument \cite[\S3]{Bor74a} is a qualitative antecedent.
+For earlier formalizations of amicable numbers see \cite{KA20,CTZ26}.
+
+\subsection*{Method}
+Suppose Theorem~B fails. We choose a sequence of triples $(m,n,q)$ in which $\ell=v_q(n)$ tends to infinity.
+After extraction, in each slot for a prime other than $q$ the prime and its two exponents are each constant
+or tend to infinity. Rational coordinates including $x=q^{\ell+1}$ record the triples as points on an affine
+variety $W$ over $\Q$. Every proper closed subset meets this family in only finitely many points.
+We have $|x|_q\le S^{-\varepsilon}$, while the other coordinates have $q$-adic absolute value at most
+$S^{o(1)}$. The primes at which any coordinate fails to be integral or $x$ fails to be a unit have product $S^{o(1)}$.
+
+Take a smooth projective model of $W$ with boundary $D$ at infinity and let $E$ consist of the further components on
+which $x$ vanishes. The truncated Vojta inequality for $D+E$, proved by OpenAI \cite{OAI26}, counts primes of
+contact with $D+E$ only once, so the proximity of the points to $E$ at $q$ forces the height for $K_V+D$ to be
+eventually at most $-cL$, where $L=\log S$. For each integer $a\ge0$, the section theorem
+(Theorem~\ref{thm:section}) gives a nonzero section of some positive power of
+$(K_V+D)^{\otimes a}\otimes H$ for a fixed big $H$, provided no nonconstant polynomial curve passes
+through the generic point of $W$. For large $a$ this contradicts the height estimate.
+To exclude such a curve we take the residue at infinity of the identity for $m/\sigma(m)+n/\sigma(n)$.
+The resulting identity fails by monotonicity or by comparison of $q$-adic valuations (Proposition~\ref{prop:rigid}).
+
+\subsection*{Formalization}
+The Lean~4 proofs of Theorems A--C and Proposition~D are described in Section~\ref{sec:lean}.
+The geometric argument uses OpenAI's Lean proofs \cite{OAI26lean} of the truncated Vojta inequality,
+the properties of Weil heights and a counting estimate. We adapt OpenAI's arc argument for the section theorem.
+
+\section{Size estimates}\label{sec:size}
+
+Throughout, $g(x)=x/\sigma(x)$. Since $\sigma$ is multiplicative, $g$ is multiplicative, and for a prime power
+\begin{equation}\label{eq:gpp}
+  g(p^v)=\frac{1-1/p}{1-p^{-v-1}},\qquad 1-\frac1p\le g(p^v)\le 1 .
+\end{equation}
+A pair with $\sigma(m)=\sigma(n)=S=m+n$ satisfies
+\begin{equation}\label{eq:balance}
+  g(m)+g(n)=1 .
+\end{equation}
+If $d$ is a unitary divisor of $m$, meaning $\gcd(d,m/d)=1$, then $\sigma(d)\mid\sigma(m)=S$. We use this repeatedly.
+
+\begin{proof}[Proof of Proposition~D]
+Put $a=v_2(m)<b=v_2(n)$, so $b\ge1$, $2\mid mn$ and $K\ge1$. Since $a<b$ we have $v_2(S)=v_2(m+n)=a$. Suppose
+$S\ge 2^{(b+1)(6K)^{3K+1}}$.
+
+\emph{Choice of scale.} Put $A_j=2^{(b+1)(6K)^j}$ for $0\le j\le 3K+1$.
+For $0\le j\le 3K$, $A_{j+1}=A_j^{6K}$, so the intervals $[A_j,A_{j+1})$ are disjoint.
+Call a \emph{point} any prime dividing $mn$ or any prime power $p^{v_p(m)}>1$ or
+$p^{v_p(n)}>1$. There are at most $K+2K=3K$ points, so some interval $[A,A^{6K})$ with $A=A_j$ contains none. Note
+$A\ge 2^{b+1}\ge4$ and $S\ge A^{6K}$.
+
+\emph{Truncation.} For $x\in\{m,n\}$ every prime $p\mid x$ falls in one of three classes: $p^{v_p(x)}<A$ (a
+\emph{small block}); $p<A$ and $p^{v_p(x)}\ge A^{6K}$ (a \emph{large power of a small prime}); or $p\ge A^{6K}$ (a
+\emph{large prime}). Let $c_x$ be the product of the small blocks of $x$, let $M_x$ be the set of small primes with large
+powers in $x$, and put
+\[
+  T_x=g(c_x)\prod_{p\in M_x}\Bigl(1-\frac1p\Bigr).
+\]
+The $2$-blocks $2^a$ and $2^b$ are below $A$, so $2\notin M_m\cup M_n$ and the $2$-parts of $m$ and $n$ divide
+$c_m$ and $c_n$.
+
+\emph{The truncations sum to $1$.} Let $\delta=A^{-6K}$. By \eqref{eq:gpp}, for $p\in M_x$ the factor $g(p^{v})$ lies
+between $1-1/p$ and $(1-1/p)(1-\delta)^{-1}$, and for a large prime it lies between $1-\delta$ and $1$. At most $K$ such
+factors occur in $x$, so $(1-\delta)^K T_x\le g(x)\le(1-\delta)^{-K}T_x$.
+Since $T_x\le1$, $(1-\delta)^K\ge1-K\delta$ and $K\delta\le1/4$, each error is at most
+$K\delta/(1-K\delta)\le2K\delta$. In particular,
+\[
+  |T_m+T_n-1|=|T_m+T_n-g(m)-g(n)|\le 8K\delta .
+\]
+The denominator of $T_x$ divides $\sigma(c_x)\prod_{p\in M_x}p$.
+We have $\sigma(c)\le 2^{\omega(c)}c$ also for $c=1$. The blocks in $c_x$ and the primes in $M_x$
+are all below $A$ and use disjoint sets of primes. Thus the denominator is at most
+$2^K A^{\omega(x)}\le 2^KA^K$. If
+$T_m+T_n\neq1$ then $|T_m+T_n-1|\ge 4^{-K}A^{-2K}$, contradicting $8K\delta<4^{-K}A^{-2K}$, which holds because
+$A^{4K}\ge 4^{4K}>8K\cdot4^{K}$. Hence $T_m+T_n=1$.
+
+\emph{No large powers of small primes.} Since $c_x$ is a unitary divisor of $x$, $\sigma(c_x)\mid S$ and
+$v_2(\sigma(c_x))\le a$. Thus $v_2(T_n)\ge b-a\ge1$. Also $v_2(T_m)\ge a-a=0$, with strict inequality if $M_m$ is
+nonempty, because each $p\in M_m$ is odd and contributes the even factor $p-1$. As $v_2(T_m+T_n)=0$, we get $v_2(T_m)=0$ and
+$M_m=\emptyset$. Suppose $M_n\neq\emptyset$ and let $P$ be its largest element, an odd prime. Then $P\nmid c_n$, $P$
+divides none of the numbers $p-1$ with $p\in M_n$, and so $v_P(T_n)<0$. Hence $v_P(T_m)=v_P(T_n)<0$; as $M_m$ is empty,
+$T_m=c_m/\sigma(c_m)$ and $v_P(\sigma(c_m))>v_P(c_m)=v_P(m)$, the last because $P$ has no large power in $m$. But
+$P^{v_P(n)}\ge A^{6K}>P^{v_P(m)}$, so $v_P(S)=v_P(m+n)=v_P(m)$, contradicting $\sigma(c_m)\mid S$. So
+$M_n=\emptyset$.
+
+\emph{Conclusion.} Now $T_x=g(c_x)$, and $g(x)=g(c_x)\prod g(p^{v_p(x)})$ over the large primes of $x$, each factor
+less than $1$. By \eqref{eq:balance} and $T_m+T_n=1$ there are no large primes.
+Both members exceed $1$ since $\sigma(1)=1<S$. Thus $x=c_x<A^{\omega(x)}$ and
+$S<2A^K<A^{6K}$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:floor}
+Let $m,n\ge1$ satisfy $\sigma(m)=\sigma(n)=S$ and $v_2(m)<v_2(n)$. Every odd prime $p$ dividing $mn$ satisfies
+$p>2^{v_2(m)}$.
+\end{lemma}
+
+\begin{proof}
+Let $a=v_2(m)$ and $A=2^a$. For $a\le1$ this holds since $p\ge3$. Let $a\ge2$, so $A\ge4$. The function
+$c\mapsto g(2^c)=2^c/(2^{c+1}-1)$ is decreasing. By \eqref{eq:gpp}, $g(p^e)\le g(p)=p/(p+1)$ for $e\ge1$.
+If $p\mid m$, multiplicativity gives $g(m)\le g(2^a)p/(p+1)$ and $g(n)\le g(2^{a+1})$, so
+\eqref{eq:balance} gives
+\[
+  1\le\frac{A}{2A-1}\cdot\frac{p}{p+1}+\frac{2A}{4A-1},
+\]
+which rearranges to $p(3A-1)\ge(2A-1)^2$; since $(2A-1)^2>A(3A-1)$ for $A\ge3$, we get $p>A$. If $p\mid n$, then
+$g(m)\le g(2^a)$ and $g(n)\le g(2^{a+1})p/(p+1)$, giving $p(3A-1)\ge(A-1)(4A-1)$, and $(A-1)(4A-1)>A(3A-1)$ for $A\ge4$.
+\end{proof}
+
+\begin{lemma}\label{lem:oddcount}
+Let $m,n\ge1$ satisfy $\sigma(m)=\sigma(n)=S$ and $v_2(m)<v_2(n)$, and suppose $S\le 2^{Cv_2(m)}$ for $C\in\N$. Then the number of odd
+prime factors of $mn$, counted with multiplicity, is less than $2C-2$.
+\end{lemma}
+
+\begin{proof}
+Let $a=v_2(m)$ and $A=2^a$. The hypothesis forces $a\ge1$, so $A\ge2$. Let $\Omega$ be the odd multiplicity in question.
+By Lemma~\ref{lem:floor} each odd prime factor exceeds $A$, and $2^{v_2(n)}\ge2A$, so $mn>A^{\Omega+2}$. On the other
+hand $mn<S^2\le A^{2C}$. Hence $\Omega+2<2C$.
+\end{proof}
+
+\section{Geometric input}\label{sec:geom}
+
+\subsection*{The section theorem}
+Let $k$ be a field of characteristic zero and $V$ a smooth projective integral variety over $k$ with a reduced divisor
+$D$ with simple normal crossings. Let $x_0=1,x_1,\dots,x_N\in k(V)$. We say that the tuple is an \emph{infinity chart}
+for $D$ if every point $v\in V$ has an index $p$ such that each $x_i/x_p$ is regular at $v$ and $1/x_p$ is regular at
+$v$ and vanishes near $v$ exactly on $D$. For example, suppose $V$ maps birationally by a morphism
+to the projective closure of the affine variety with coordinates $x_1,\ldots,x_N$, and $D$ is the
+reduced inverse image of the hyperplane at infinity. At $v$ take $p$ with the corresponding homogeneous
+coordinate nonzero at the image of $v$.
+
+\begin{definition}\label{def:rigid}
+A tuple $(x_i)$ in a field $F\supseteq k$ is \emph{affinely rigid} over $k$ if for every algebraically closed field
+$K'\supseteq F$ and every $k$-algebra homomorphism $\varphi\colon F\to K'(T)$ with $\varphi(x_i)=P_i\in K'[T]$ and
+$P_i(0)=x_i$ for all $i$, every $P_i$ is constant.
+\end{definition}
+
+When the $x_i$ generate $F$ over $k$, this says that no nonconstant polynomial curve passes through
+the generic point of the affine variety with coordinate ring $k[x_i]$. Indeed, evaluation at $T=0$
+makes the induced map on this ring injective, so it extends to the fraction field.
+
+\begin{theorem}[Section theorem]\label{thm:section}
+Let $V$, $D$ be as above, $H$ a big line bundle on $V$, and $(x_i)$ an infinity chart for $D$ that generates $k(V)$ over
+$k$ and is affinely rigid over $k$. Then for every $a\ge0$ some positive power of $(K_V+D)^{\otimes a}\otimes H$ has a
+nonzero global section.
+\end{theorem}
+
+Here $K_V+D$ is the log canonical bundle. Since $H$ is big, the conclusion for all $a$ is equivalent to
+pseudoeffectivity of $K_V+D$.
+
+\begin{remark}
+Over $\C$ there is another proof. If $K_V+D$ is not pseudoeffective, Boucksom, Demailly, P\u{a}un and
+Peternell \cite[Theorem~0.2]{BDPP13} give a covering family of curves of negative $(K_V+D)$-degree.
+On a general member $C$ not contained in $D$, Chen and Tseng \cite[Theorem~1.1]{CT26} give a dense
+open subset of $C\setminus D$ through each point of which passes a rational curve meeting $D$ in at
+most one point on its normalization. Work on the open where the chart is an isomorphism onto an open of
+the affine image. Through a point of this open the curve cannot be contracted. Deleting the point over
+$D$, or another point away from the chosen lift if the curve misses $D$, gives a nonconstant polynomial map
+from $\A^1$ to the affine image.
+
+For each degree bound the coefficients of these nonconstant maps are parametrized by a variety of
+finite type, by imposing the equations of the image and excluding constant maps. Consider evaluation at
+zero, translating the parameter to put the chosen lift there. If no evaluation map dominates, the closures
+of their images form a countable collection of proper closed subsets. Over $\C$ we can choose a very
+general member $C$ of the covering family contained in none of their inverse images on the isomorphism
+open. Each then accounts for only finitely many points of $C$, which cannot cover a nonempty open of $C$.
+Thus some evaluation map dominates. A point of its generic fiber over an algebraic closure of the function
+field contradicts Definition~\ref{def:rigid}. For surfaces compare Keel and McKernan \cite{KM99}.
+\end{remark}
+
+The Lean proof of Theorem~\ref{thm:section} adapts the arc argument
+\cite{OAI26lean} in \lean{Vojta/\allowbreak Geometry/\allowbreak Arc} and
+\lean{DenseOpen/\allowbreak ArcCriterion.lean}. We outline the changes implemented in our modules
+\lean{ArcSections}, \lean{UntwistedChart} and \lean{LogCanonicalSections}.
+\begin{enumerate}
+  \item OpenAI's arc criterion uses a \emph{barrier} for arcs through the generic point.
+  For some integer $L>0$ and every truncation order $N$, suppose the homogeneous coordinate
+  series, scaled by a common series with constant term $1$, have zero coefficients in all
+  degrees $N/L<j\le N$. Then either the truncations are constant or those indexed by the
+  boundary have a common root. In the primitive case the latter is excluded.
+  We use twist zero and the empty tensor, so the denominator is $1$. The lifting argument
+  in \texttt{HigherCoefficients} then gives a function-field map, and affine rigidity forces constancy.
+  \item The barrier feeds the upstream arc tests and determinant estimate with the same height budget as
+  \texttt{Effectivity}. We triangularize the whole logarithmic tangent frame over each good valuation ring. This gives,
+  for each $a$, an $m>0$ and a nonzero $c$ with $(h_v\det_p(e_v)^a)^m c$ integral at every good place $v$, where $e_v$
+  are local frames, $p$ a fixed rational tangent basis and $h_v$ local coefficients of $H$.
+  \item At the divisorial places of $V$ the infinity chart gives integrality: in a log chart with parameters $z_i$ for
+$D$, the local equation $1/x_p$ is a unit times a monomial in the $z_i$, so its logarithmic differential
+is regular as a section of $\Omega^1_V(\log D)$. The
+  upstream local formula for log canonical generators in logarithmic frames and the discrete valuation ring criterion
+  then give a global section of a power of $(K_V+D)^{\otimes a}\otimes H$.
+\end{enumerate}
+
+\subsection*{Heights}
+For a nonzero rational number $y=u/v$ in lowest terms let $h(y)=\log\max(|u|,|v|)$, and for a prime $w$ let
+$|\cdot|_w$ be the $w$-adic absolute value with $|w|_w=1/w$. On a smooth projective variety $V$ over $\Q$ we use Weil
+heights $h_\mathcal L$ for line bundles $\mathcal L$, defined up to bounded functions, additive in $\mathcal L$ up to
+bounded error, and bounded below outside the base locus of $\mathcal L$. For a reduced divisor $\Delta$ with simple
+normal crossings and $P\in V(\Q)$ not in $\Delta$, the truncated counting function $N^{(1)}(\Delta,P)$ is the sum of
+$\log w$ over the primes $w$ at which the reduction of $P$ meets the reduction of $\Delta$ on a fixed
+proper integral model outside a finite set of primes. Changing the model or the finite set changes the
+sum by a bounded amount.
+
+\begin{theorem}[OpenAI {\cite[Theorem~A]{OAI26}}, degree one]\label{thm:vojta}
+Let $V$ be smooth, projective and integral over $\Q$, $\Delta$ a reduced divisor with simple normal crossings, $H$ a big
+line bundle and $\epsilon>0$. There is a proper closed subset $Z\subset V$ containing $\Delta$ such that for all $P\in V(\Q)\setminus Z$,
+\[
+  h_{K_V+\Delta}(P)\le N^{(1)}(\Delta,P)+\epsilon\,h_H(P)+O_\epsilon(1).
+\]
+\end{theorem}
+
+This is the rational-point case of Vojta's conjecture \cite{Voj87,Voj98}. In \cite[Theorem~A]{OAI26}
+take the base field $\Q$ and degree bound $1$. The discriminant term vanishes. For a real $\epsilon>0$
+one may use a smaller positive rational and the lower bound for $h_H$ outside a proper closed set,
+enlarging $Z$ accordingly. We use the existential formulation proved in Lean in \cite{OAI26lean}.
+
+\subsection*{The height proposition}
+Let $W\subseteq\A^I_\Q$ be an integral closed subvariety, $I$ finite, with coordinate functions $x_c$, $c\in I$, all
+nonzero in $\Q(W)$, one of them identically $1$, generating $\Q(W)$. Let $\mathcal P\subseteq W(\Q)$ be an infinite set
+of points at which no coordinate vanishes, such that every proper closed subset of $W$ contains only finitely many
+points of $\mathcal P$. Let $L\colon\mathcal P\to\R_{\ge0}$ with only finitely many $t$ satisfying $L(t)\le B$, for each
+$B$. Fix a coordinate $x_\bullet$. ``For all but finitely many $t$'' is abbreviated ``eventually''.
+
+\begin{proposition}\label{prop:height}
+Suppose the tuple $(x_c)$ is affinely rigid over $\Q$, and that there are constants $C,\tau\ge1$, $c_1,c_2\ge0$, a prime
+$w(t)$ and a positive integer $N(t)$ for each $t\in\mathcal P$ such that:
+\begin{enumerate}
+  \item[(a)] $h(x_c(t))\le C L(t)$ for all $c$ and $t$;
+  \item[(b)] $-\log|x_\bullet(t)|_{w(t)}\ge L(t)/\tau$, and for each $\delta>0$, eventually
+  $\log|x_c(t)|_{w(t)}\le\delta L(t)+c_1$ for all $c$;
+  \item[(c)] for every prime $w$: if $|x_c(t)|_w>1$ for some $c$ then $w\mid N(t)$, and if $w\nmid N(t)$ then
+  $|x_\bullet(t)|_w=1$; and for each $\delta>0$, eventually $\log N(t)\le\delta L(t)+c_2$.
+\end{enumerate}
+Then these hypotheses are contradictory.
+\end{proposition}
+
+\begin{proof}
+\emph{Model.} Use the index $1$ for the constant coordinate. Embed $W$ in $\P^{|I|-1}$ by
+$[x_c]_{c\in I}$ and take the closure of the graph of $x_\bullet$ in $\P^{|I|-1}\times\P^1$.
+By resolution of singularities over $\Q$ (in Lean, OpenAI's resolution theorem), there is a smooth
+projective integral $V$ with a projective birational morphism to this closure such that the reduced
+preimage $D$ of $\{Z_1=0\}$ and the reduced union $E$ of components of $x_\bullet^*(0)$ not contained in
+$D$ form a simple normal crossings divisor $D+E$. Here $x_\bullet$ also denotes the morphism to
+the second factor. The first projection gives an infinity chart $x_c=Z_c/Z_1$ for $D$ generating
+$\Q(V)$. This projection is birational onto its image, so its pullback $H$ of $\cO(1)$ is big.
+Over a dense smooth open $U\subset W$ avoiding the zeros of $x_\bullet$ the map to the first
+factor is an isomorphism onto $U$. Eventually $t\in U$, giving lifts $P_t\in V(\Q)$.
+The image of a proper closed subset of $V$ is closed of dimension less than $\dim W$, so the lifts
+eventually avoid each such subset.
+
+\emph{Size.} Since one coordinate is $1$, the projective height is bounded by the sum of the
+coordinate heights. Thus $h_H(P_t)\le C'L(t)+O(1)$ with $C'=C\,|I|$ by (a).
+
+\emph{Counting.} Extend the morphisms and the inclusions defining the supports of $D$ and $E$
+over $\Z[1/M]$ for some fixed $M$. For $w\nmid M$ normalize the homogeneous coordinates to be
+$w$-integral with at least one unit. If the reduction meets $D$, then $Z_1$ reduces to zero, so
+$|x_c(t)|_w>1$ for some $c$. If it meets $E$, the second projection reduces to zero, so
+$|x_\bullet(t)|_w<1$. In either case $w\mid N(t)$ by (c). Counting each prime once gives
+$N^{(1)}(D+E,P_t)\le\log N(t)+O(1)$, including the fixed contribution from primes dividing $M$.
+This is eventually at most $\delta L(t)$ plus a constant for every $\delta>0$.
+
+\emph{Proximity.} Fix model metrics and write $\lambda_{F,w}$ for the local height of a divisor $F$.
+For the finitely many divisors and comparisons below, additivity and functoriality have errors bounded
+by constants $c_w\ge0$ independent of the point. For the effective divisors used below we also have
+$\lambda_{F,w}\ge-c_w$ off their supports. Indeed, after enlarging $M$, the identities and effective
+divisor inequalities extend over $\Z[1/M]$, where model local heights of effective divisors are
+nonnegative. At the remaining places, including infinity, the metric comparisons are bounded by
+compactness. Thus we may take $c_w=0$ outside a fixed finite set and $\sum_w c_w<\infty$.
+
+Put $F=x_\bullet^*(0)$ and $G=x_\bullet^*(\infty)$. Choose an integer $b\ge1$ with $F\le b(D+E)$.
+Since $\lambda_{F,w}-\lambda_{G,w}=-\log|x_\bullet|_w+O(c_w)$ and $D$ is bounded above by the
+full pullback of the hyperplane at infinity, we have
+\[
+\begin{aligned}
+ b\lambda_{E,w}(P_t)&\ge -\log|x_\bullet(t)|_w-b\lambda_{D,w}(P_t)-O(c_w),\\
+ \lambda_{D,w}(P_t)&\le\max_c\log|x_c(t)|_w+O(c_w).
+\end{aligned}
+\]
+At $w=w(t)$ use (b) with $\delta=1/(4b\tau)$. Then
+$b\lambda_{E,w(t)}(P_t)\ge 3L(t)/(4\tau)-O(1)$ uniformly in the chosen prime.
+Eventually $\lambda_{E,w(t)}(P_t)\ge L(t)/(2b\tau)$. The other places together contribute
+at least $-\sum_w c_w$, so $h_E(P_t)\ge L(t)/(2b\tau)-O(1)$.
+
+\emph{Vojta.} Apply Theorem~\ref{thm:vojta} to $(V,D+E,H)$. Since $\cO(D+E)\cong\cO(D)\otimes\cO(E)$ and the points leave
+the exceptional set,
+\[
+  h_{K_V+D}(P_t)=h_{K_V+D+E}(P_t)-h_E(P_t)+O(1)\le N^{(1)}(D+E,P_t)+\epsilon C'L(t)-\frac{L(t)}{2b\tau}+O_\epsilon(1).
+\]
+Choose $\epsilon C'\le1/(8b\tau)$ and use the counting estimate with $\delta=1/(8b\tau)$.
+Absorbing the bounded terms gives $h_{K_V+D}(P_t)\le-\kappa L(t)$ eventually, with $\kappa=1/(8b\tau)$.
+
+\emph{Sections.} Fix an integer $a>C'/\kappa$. By Theorem~\ref{thm:section}, some power $((K_V+D)^{\otimes a}\otimes
+H)^{\otimes r}$ has a nonzero section $s$. Eventually $P_t$ avoids the zero locus of $s$, so the height of this bundle
+at $P_t$ is bounded below. But it equals $r(a\,h_{K_V+D}(P_t)+h_H(P_t))+O(1)\le r(C'-a\kappa)L(t)+O(1)$, which tends
+to $-\infty$.
+\end{proof}
+
+\section{Families of pairs and rigidity}\label{sec:families}
+
+Fix $K$. Let $\mathcal T$ be the set of triples $(m,n,q)$ with $m,n\ge1$, $\sigma(m)=\sigma(n)=m+n$, $\omega(mn)\le K$, $q$
+prime and $v_q(m)<v_q(n)$. Write $j=v_q(m)$, $\ell=v_q(n)$ and $S=m+n$. Since $j<\ell$, $v_q(S)=j$.
+
+\subsection*{Extraction}
+List the primes of $mn$ other than $q$ in increasing order as $p_1(t),\dots,p_r(t)$, with exponents
+$e_i(t)=v_{p_i}(m)$ and $f_i(t)=v_{p_i}(n)$. Since $q\mid n$, $r\le K-1$.
+From any infinite subset of $\mathcal T$ choose an infinite subset with constant $r$. For each
+$p_i,e_i,f_i$ in turn, restrict to an infinite constant fiber if possible. Otherwise all fibers are
+finite and we can successively choose points with distinct values. On the resulting infinite set
+$\mathcal S$ each function is constant or injective. Call $i$ \emph{free} if $p_i$ is injective
+and $e_i,f_i$ are constant.
+Put $L=\log S$. Only finitely many triples have bounded $S$, since $q\mid n$.
+If $p_i$ is injective at a non-free slot, some exponent $d_i\in\{e_i,f_i\}$ is injective.
+It tends to infinity and, after omitting its possible zero, $\log p_i\le L/d_i$. Thus
+\begin{equation}\label{eq:nonfree}
+  \log p_i(t)=o(L(t))\qquad\text{for every non-free slot }i,
+\end{equation}
+where $o(L)$ for a nonnegative function means that for each $\delta>0$ the function is eventually
+at most $\delta L+O(1)$. Here and below we exclude only finitely many points for each $\delta$.
+
+\subsection*{Coordinates}
+On $\mathcal S$ we use the following rational coordinates, each a function of $t$:
+\begin{itemize}
+  \item $1$, and the marked coordinate $x=q^{\ell+1}$, without an inverse;
+  \item $q,\ q-1,\ q^{j+1}$ and their inverses;
+  \item for each free slot, $p_i$, without an inverse;
+  \item for each non-free slot, $p_i,\ p_i-1,\ p_i^{e_i+1},\ p_i^{f_i+1}$ and their inverses.
+\end{itemize}
+Coordinates accompanied by their inverses are called \emph{torus coordinates}. The tuple determines
+the triple. It gives $q$, both marked powers and every other prime. The powers at a non-free slot
+recover its exponents, and at a free slot these are already fixed.
+By Noetherianity choose an infinite subset whose affine Zariski closure $W$ over $\Q$ is minimal.
+No proper closed subset of $W$ contains infinitely many chosen points, by minimality. This also gives
+irreducibility, since otherwise one of the finitely many components would contain infinitely many.
+The coordinates generate $\Q(W)$.
+
+Write $m=q^j u\prod_{i\text{ free}}p_i^{e_i}$ and $n=q^\ell v\prod_{i\text{ free}}p_i^{f_i}$, where $u$ and $v$ collect
+the non-free blocks. For a block $p^e$ at a non-free slot, $p^e=p^{e+1}/p$ and $\sigma(p^e)=(p^{e+1}-1)/(p-1)$, and also
+$q^j=q^{j+1}/q$ and $\sigma(q^j)=(q^{j+1}-1)/(q-1)$. So the four quantities
+\[
+  U=q^ju,\quad \sigma(U),\quad v,\quad \sigma(v)
+\]
+are polynomials in the torus coordinates and their inverses, and they define regular functions on $W$ with these values
+at the points; we keep the names. Also $q^\ell=x/q$ and $\sigma(q^\ell)=(x-1)/(q-1)$. Writing
+$s_e(y)=1+y+\dots+y^e$, \eqref{eq:balance} reads
+\begin{equation}\label{eq:generic}
+  \frac{U}{\sigma(U)}\prod_{i\text{ free}}\frac{p_i^{e_i}}{s_{e_i}(p_i)}
+  +\frac{(q-1)x}{q(x-1)}\cdot\frac{v}{\sigma(v)}\prod_{i\text{ free}}\frac{p_i^{f_i}}{s_{f_i}(p_i)}=1 .
+\end{equation}
+All denominators are nonzero at the chosen points. Clearing them gives a polynomial identity on a
+dense set, hence on $W$ and in $\Q(W)$.
+
+\begin{proposition}\label{prop:rigid}
+The coordinate tuple is affinely rigid over $\Q$.
+\end{proposition}
+
+\begin{proof}
+Let $\varphi\colon\Q(W)\to K'(T)$ be as in Definition~\ref{def:rigid}, sending each coordinate $y$ to a polynomial $P_y$
+with $P_y(0)=y$. For a torus coordinate $y$ we have $P_yP_{1/y}=1$, so $P_y$ is constant. Hence $\varphi(q)$,
+$\varphi(U)$, $\varphi(\sigma(U))$, $\varphi(v)$ and $\varphi(\sigma(v))$ are constants. Only the free $p_i$ and $x$ can
+move. Suppose some coordinate is nonconstant.
+
+Apply $\varphi$ to \eqref{eq:generic} and evaluate at $T=\infty$, that is, apply the residue map of the valuation ring
+of $K'(T)$ at infinity. Each displayed ratio lies in that ring, even when its numerator has a pole.
+If $P_{p_i}$ moves, $P_{p_i}^e/s_e(P_{p_i})$ has numerator and denominator of the same degree and
+leading coefficient. Its residue is $1$, also when $e=0$. If $P_x$ moves, $P_x/(P_x-1)$ has residue $1$.
+Every constant polynomial equals its initial value. The remaining identity therefore lies in the image
+of the given embedding $\Q(W)\hookrightarrow K'$. Pull it back by injectivity. Its remaining denominators
+are nonzero at every chosen point, so we may specialize there.
+
+If $x$ is fixed, some free $p_i$ moves, and the identity says $g(m')+g(n')=1$, where $m',n'$ are obtained from $m,n$ by
+deleting the blocks of the moving free primes. Each deleted slot has a positive exponent in $m$ or $n$, and deleting a
+block $p^e$ with $e\ge1$ strictly increases $g$. So $g(m')+g(n')>g(m)+g(n)=1$, a contradiction.
+
+If $x$ moves, the identity says
+\[
+  g(A)+\frac{q-1}{q}\,g(B)=1,
+\]
+where $A$ is $m$ with the moving free blocks deleted and $B$ is $n$ with the block $q^\ell$ and the moving free blocks
+deleted. Now $A$ is a unitary divisor of $m$, so $\sigma(A)\mid S$ and $v_q(\sigma(A))\le v_q(S)=j=v_q(A)$, giving
+$v_q(g(A))\ge0$. And $q\nmid B$, so $v_q\bigl(\frac{q-1}{q}g(B)\bigr)\le-1$. A sum of a number with nonnegative
+$q$-adic valuation and one with negative valuation cannot be $1$.
+\end{proof}
+
+\section{Proofs of the main theorems}\label{sec:proofs}
+
+\begin{proof}[Proof of Theorem~B]
+Suppose the theorem fails for $K$ and $\varepsilon$. Then for each $k\ge1$ there are $m,n,q$ as in the theorem with
+$\ell=v_q(n)>k$, $q^\ell\ge S^\varepsilon$ and $q^{j}<S^{\eta_k}$, where $j=v_q(m)$ and $\eta_k=\min(\varepsilon,1/k)$. If
+$j\ge\ell$ then $q^j\ge q^\ell\ge S^\varepsilon\ge S^{\eta_k}$, so $j<\ell$ and the triple lies in $\mathcal T$. Since
+$\ell>k$, infinitely many distinct triples arise. Removing a finite initial segment loses at most
+finitely many triples, so on this set
+\begin{equation}\label{eq:seq}
+  \ell\log q\ge\varepsilon L,\qquad j\log q=o(L),\qquad \ell\to\infty .
+\end{equation}
+Also $\ell\log q\le L$, so $\log q\le L/\ell=o(L)$. Extract $\mathcal S$ and $W$ as in Section~\ref{sec:families}. We
+check the hypotheses of Proposition~\ref{prop:height} with $x_\bullet=x=q^{\ell+1}$, $w(t)=q$ and
+\[
+  N(t)=q(q-1)\prod_{i\text{ non-free}}p_i(p_i-1).
+\]
+All coordinates are nonzero at the points. Rigidity is Proposition~\ref{prop:rigid}, and $L\to\infty$
+by the finiteness of the set of triples with bounded $S$.
+
+(a) Every coordinate is $N'$ or $1/N'$ with $1\le N'\le S^3$: for instance $p_i^{e_i+1}\le m\cdot mn\le S^3$ and
+$q^{\ell+1}\le n\cdot S\le S^2$. So $h(x_c)\le3L$.
+
+(b) $-\log|x|_q=(\ell+1)\log q\ge\varepsilon L$, so we may take $\tau=\max(1,1/\varepsilon)$. Every other coordinate
+satisfies $|y|_q\le q^{j+1}\prod_{i\text{ non-free}}p_i$: integers have $|y|_q\le1$; $|1/q|_q=q$;
+$|q^{-j-1}|_q=q^{j+1}$; $q-1$ and the powers of primes $p_i\neq q$ are $q$-adic units; and $|1/(p_i-1)|_q\le p_i-1$.
+Let $J$ denote the set of non-free slots. By \eqref{eq:nonfree} and \eqref{eq:seq},
+\[
+  \log\Bigl(q^{j+1}\prod_{i\in J}p_i\Bigr)=(j+1)\log q+\sum_{i\in J}\log p_i=o(L).
+\]
+
+(c) If $|y|_w>1$ for a coordinate $y$, then $y=1/N'$ with $w\mid N'$, and every such $N'$ is a product of primes dividing
+$q$, $q-1$, $p_i$ or $p_i-1$ for a non-free $i$; so $w\mid N(t)$. If $w\nmid N(t)$ then $w\neq q$ and
+$|q^{\ell+1}|_w=1$. Finally $\log N(t)\le2\log q+2\sum_{i\in J}\log p_i=o(L)$.
+
+Proposition~\ref{prop:height} now gives a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~A]
+For both A and C put $D=(6K)^{3K+1}$ and $\varepsilon=1/(2(D+1))$.
+If $b=v_2(n)>v_2(m)$, then $b\ge1$, and Proposition~D gives
+$S<2^{(b+1)D}\le 2^{2b(D+1)}$, so $2^b\ge S^\varepsilon$.
+In Theorem~A, $m$ is odd and $n$ is even. Let $B,\eta$ be given by
+Theorem~B for $K$ and $\varepsilon$. Pairs with $b\le B$ have $S<2^{(B+1)D}$ and are finite in number. For the others,
+Theorem~B with $q=2$ gives $1=2^{v_2(m)}\ge S^\eta>1$, which is impossible.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~C]
+Let $a=v_2(m)<b=v_2(n)$. Take $D,\varepsilon,B,\eta$ as in the proof of Theorem~A.
+Again $2^b\ge S^\varepsilon$ and pairs with $b\le B$ are finite in number.
+For the others Theorem~B gives $2^a\ge S^\eta$, that is, $S\le 2^{Ca}$ for any integer
+$C\ge1/\eta$. Part (1) follows since $S\le 2^{Ca}$ bounds $m$ and $n$ when $a$ is fixed, and part (2) follows from
+Lemma~\ref{lem:oddcount} with $M=2C$.
+\end{proof}
+
+\section{Formalization}\label{sec:lean}
+
+Lean~4 with Mathlib proves Theorems A--C and Proposition~D in the repository
+\[\text{\url{https://github.com/davidrjones77/opposite-parity-amicable-bounded-omega}}.\]
+All names in Table~\ref{tab:lean} are relative to the namespace \lean{AmicableBoundedOmega}.
+The proofs of A, B and C discharge the geometric inputs in Lean. The table gives the role
+of each declaration, including some intermediate results whose precise form differs from the text.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.52\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}@{}}
+\toprule
+Lean name & Content \\
+\midrule
+\lean{opposite\_parity\_amicable\_finite} & Theorem A (direct route) \\
+\lean{MarkedPrimeChart.odd\_even\_finite} & Theorem A via Theorem B \\
+\lean{MarkedPrimeChart.marked\_prime} & Theorem B \\
+\lean{MarkedPrimeChart.unequal\_levels\_size} & Theorem C, size bound \\
+\lean{MarkedPrimeChart.fixed\_smaller\_level\_finite} & Theorem C (1) \\
+\lean{MarkedPrimeChart.unequal\_levels\_odd\_count} & Theorem C (2) \\
+\lean{UnequalLevel.sum\_lt\_two\_pow} & Proposition D \\
+\lean{TwoAdic.sum\_lt\_two\_pow} & Proposition D for opposite parity \\
+\lean{MinLevel.two\_pow\_lt\_prime} & Lemma~\ref{lem:floor} \\
+\lean{MinLevel.odd\_count\_add\_two\_lt} & Lemma~\ref{lem:oddcount} \\
+\lean{ArcSection.qEff\_of\_rigid} & Theorem \ref{thm:section} \\
+\lean{MarkedChart.false\_of\_hyps} & Proposition~\ref{prop:height} given the three geometric inputs below \\
+\lean{MarkedPrimeChart.exists\_extracted} & Slot data used in Section~\ref{sec:families} \\
+\lean{MarkedPrimeChart.affineRigid} & Proposition~\ref{prop:rigid} \\
+\lean{MarkedPrimeChart.sizeHyp} & (a) with $C=3$ \\
+\lean{MarkedPrimeChart.proxHyp} & (b) given the decay estimates \\
+\lean{MarkedPrimeChart.countHyp} & (c) given the decay estimates \\
+\bottomrule
+\end{tabular}
+\caption{Main statements of the formalization.}\label{tab:lean}
+\end{table}
+
+\subsection*{OpenAI's results}
+The truncated Vojta inequality (Theorem~\ref{thm:vojta}), the properties of Weil heights and the estimate for truncated
+counting functions enter as the Lean propositions \lean{ClosedPointTruncatedBound}, \lean{HeightSpec} and
+\lean{CountSpec}, discharged by OpenAI's proofs \lean{closedPointTruncatedBound}, \lean{heightSpec} and
+\lean{countSpec}. Their sources, 993 files of the OpenAI development at commit \texttt{0364b3e} \cite{OAI26lean}, are
+included unchanged under the Apache License~2.0; they include OpenAI's resolution of singularities. The files adapted
+for Theorem~\ref{thm:section} record their upstream origin.
+
+\subsection*{Comparison with the paper}
+The direct proof of A uses the chart with $q=2$ and parity in place of the valuation test in
+Proposition~\ref{prop:rigid}. The second proof uses Theorem~B via C. For Proposition~D the Lean proof
+uses total error $2(2^K-1)/A^{6K}$ and a denominator bound $A^{4K}$, yielding the same strict conclusion.
+
+The extraction proof obtains the constant-or-injective dichotomy. The returned data retain moving
+primes and fixed exponents on free slots and, elsewhere, a fixed prime or an injective exponent.
+A separate step maximizes the common vanishing ideal of an infinite set of evaluations, the algebraic
+counterpart of minimizing its closure. The proximity and counting declarations take the estimates
+in \eqref{eq:seq} as input. The height argument bounds the errors at a varying place by finitely
+supported functions of the place. It uses a smaller positive slope for the global height of $E$.
+
+\subsection*{Reproducibility}
+The repository pins Lean~4.34.1 and Mathlib at commit \texttt{d13f23b}, the versions used by the OpenAI development.
+The README gives the build commands. The single import \lean{AmicableBoundedOmega} exposes all
+declarations in Table~\ref{tab:lean}. Running \lean{lake env lean CheckAxioms.lean} prints their
+axiom dependencies and those of the three geometric inputs and two intermediate results.
+
+\section{Open problems}\label{sec:open}
+
+\begin{question}
+Are there only finitely many pairs with $\sigma(m)=\sigma(n)=m+n$, $\omega(mn)\le K$ and $1\le v_2(m)<v_2(n)$?
+\end{question}
+
+Write $a=v_2(m)$ and $b=v_2(n)$. Since $a\ge1$, the finite exceptions in Theorem~C can be absorbed
+by increasing $C$ and $M$. Thus $S\le 2^{Ca}$ and the odd exponents follow finitely many patterns.
+In a hypothetical infinite family $a$ tends to infinity, so by Lemma~\ref{lem:floor} every odd prime
+dividing $mn$ tends to infinity. After extraction all odd slots are free.
+Omit the inverse of $2^{a+1}$ from the chart of Section~\ref{sec:families}. The size bound (a)
+is unchanged, (b) follows from Proposition~D since all remaining coordinates except $1/2$ are
+integers, and (c) holds with $N=2$. The outstanding condition for this argument is rigidity,
+since a polynomial curve can now vary $2^{a+1}$ without violating an inverse relation.
+
+For example, let $m=2^a p_1p_2$ and $n=2^b p_3$, with $p_i$ odd primes and $p_1\ne p_2$.
+Set $t=2^{a+1}$, $c=2^{b-a}$ and $P_i=p_i+1$. For a fixed gap $b-a$ the equalities
+$\sigma(m)=\sigma(n)=m+n$ become
+\[
+ (t-1)P_1P_2=(ct-1)P_3,\qquad
+ 2(t-1)P_1P_2=t\bigl((P_1-1)(P_2-1)+c(P_3-1)\bigr).
+\]
+Since $ct-1\ne0$, eliminating $P_3$ gives
+\[
+  \bigl(2-(c+1)t\bigr)P_1P_2+t(ct-1)(P_1+P_2+c-1)=0.
+\]
+Over $\Q(t)$ the coefficients of $P_2$ and of $1$ in the left side are relatively prime
+linear polynomials in $P_1$, so the generic fiber is irreducible.
+For this fixed $c$ consider the component dominating the $t$-line, with
+$P_3=(t-1)P_1P_2/(ct-1)$ at its generic point. Does a nonconstant polynomial curve through that
+point exist on which $t,P_1,P_2$ and the recovered $P_3$ are all polynomials?
+Equivalently one can work with both original equations in four coordinates, so that the curve may
+pass through $ct=1$ if $P_3$ extends there. This example treats only one fixed gap.
+
+\begin{question}
+Can one compute bounds in Theorems A and B from their parameters? Proposition~D is explicit.
+OpenAI's Theorem~A \cite{OAI26} computes an exceptional set and a constant for specified input
+data, height presentations and rational tolerance. Our proof does not construct the generic subfamily
+and its model effectively from the arithmetic parameters or give uniform bounds for the sections
+and exceptional loci needed as the model varies.
+\end{question}
+
+\begin{question}
+For $v_2(m)=v_2(n)$, including odd--odd pairs, Theorem~B still applies at any qualifying prime,
+but C and D do not apply. Thabit's rule and its generalizations \cite{Bor72} suggest a difficulty.
+Put $u=2^{r-1}$ for $r\ge2$ and write $p=3u-1$, $q=6u-1$, $s=18u^2-1$. The identity
+\[
+ (4u-1)(p+1)(q+1)=(4u-1)(s+1)=2u(pq+s)
+\]
+gives the divisor-sum equations for $2u\,pq$ and $2u\,s$ when $p,q,s$ are prime.
+It gives a polynomial curve in the relaxed equations with coordinates $u,p,q,s$.
+It proves neither infinitude of the prime specializations nor the existence of such a curve
+when the chart includes $1/u$. Which equal-level families admit affinely rigid charts?
+\end{question}
+
+\section*{Acknowledgements}
+The author directed the work and is responsible for its content. Claude (Anthropic) assisted with
+the mathematics, Lean formalization and writing. Codex (OpenAI) assisted with the literature review,
+proof audit and revision of the manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{Art75}
+M.~M.~Artjuhov, \emph{On problems of the theory of amicable numbers} (Russian), Acta Arith. \textbf{27} (1975),
+281--291.
+
+\bibitem{BDPP13}
+S.~Boucksom, J.-P.~Demailly, M.~P\u{a}un and T.~Peternell, \emph{The pseudo-effective cone of a compact K\"ahler
+manifold and varieties of negative Kodaira dimension}, J. Algebraic Geom. \textbf{22} (2013), 201--248;
+arXiv:math/0405285.
+
+\bibitem{Bor72}
+W.~Borho, \emph{On Thabit ibn Kurrah's formula for amicable numbers}, Math. Comp. \textbf{26} (1972), 571--578.
+
+\bibitem{Bor74a}
+W.~Borho, \emph{Befreundete Zahlen mit gegebener Primteileranzahl}, Math. Ann. \textbf{209} (1974), 183--193.
+
+\bibitem{Bor74b}
+W.~Borho, \emph{Eine Schranke f\"ur befreundete Zahlen mit gegebener Teileranzahl}, Math. Nachr. \textbf{63} (1974),
+297--301.
+
+\bibitem{CT26}
+J.-C.~Chen and H.-H.~Tseng, \emph{On rational curves relative to a divisor}, arXiv:2611.05809 (2026).
+
+\bibitem{CTZ26}
+Z.~Chen, H.~Tang and J.~Zhan, \emph{Formalization of amicable numbers theory}, arXiv:2601.07444 (2026).
+
+\bibitem{Dic13}
+L.~E.~Dickson, \emph{Finiteness of the odd perfect and primitive abundant numbers with $n$ distinct prime factors},
+Amer. J. Math. \textbf{35} (1913), 413--422.
+
+\bibitem{KA20}
+A.~Koutsoukou-Argyraki, \emph{Amicable numbers}, Archive of Formal Proofs (2020),
+\url{https://isa-afp.org/entries/Amicable_Numbers.html}.
+
+\bibitem{KM99}
+S.~Keel and J.~McKernan, \emph{Rational curves on quasi-projective surfaces}, Mem. Amer. Math. Soc. \textbf{140}
+(1999), no.~669; arXiv:alg-geom/9707016.
+
+\bibitem{OAI26}
+OpenAI, \emph{Vojta's conjecture and strong Bombieri--Lang}, preprint, 11 December 2026,
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex}{Theorem~A, source at commit \texttt{0364b3e}}.
+
+\bibitem{OAI26lean}
+OpenAI, \emph{OpenAI Math}, Lean sources, commit \texttt{0364b3e06d1c3b91010358658966a9ae79491f15},
+\url{https://github.com/openai/math}.
+
+\bibitem{Pol12}
+P.~Pollack, \emph{Finiteness theorems for perfect numbers and their kin}, Amer. Math. Monthly \textbf{119} (2012),
+670--681; errata, \textbf{120} (2013), 482--483.
+
+\bibitem{Pol15}
+P.~Pollack, \emph{On relatively prime amicable pairs}, Mosc. J. Comb. Number Theory \textbf{5} (2015), 36--51.
+
+\bibitem{Suz18}
+Y.~Suzuki, \emph{On amicable tuples}, Illinois J. Math. \textbf{62} (2018), 225--252.
+
+\bibitem{Voj87}
+P.~Vojta, \emph{Diophantine approximations and value distribution theory}, Lecture Notes in Math. \textbf{1239},
+Springer, 1987.
+
+\bibitem{Voj98}
+P.~Vojta, \emph{A more general $abc$ conjecture}, Int. Math. Res. Not. IMRN \textbf{1998}, no.~21, 1103--1116;
+arXiv:math/9806171.
+
+\bibitem{Yu26a}
+Y.~Yu, \emph{Erd\H{o}s Problem 830: an explicit finiteness bound for amicable pairs with bounded non-largest-prime
+exponents}, Zenodo record, 1 December 2026, \href{https://doi.org/10.5281/zenodo.24702009}{doi:10.5281/zenodo.24702009}.
+
+\bibitem{Yu26b}
+Y.~Yu, \emph{Erd\H{o}s Problem 830: finiteness of amicable pairs with bounded smaller common-prime exponents},
+Zenodo record (PDF title), 2 December 2026, \href{https://doi.org/10.5281/zenodo.24738587}{doi:10.5281/zenodo.24738587}.
+
+\end{thebibliography}
+
+\end{document}
